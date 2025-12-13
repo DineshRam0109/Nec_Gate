@@ -5,6 +5,7 @@ import Header from '../common/Header.jsx';
 import PracticeSection from '../practice/PracticeSection.jsx';
 import TestSection from '../test/TestSection.jsx';
 import TutorWardManagement from '../tutor/TutorWardManagement.jsx';
+import StaffAnalytics from './StaffAnalytics.jsx';
 
 const StaffDashboard = () => {
   const { user } = useContext(AuthContext);
@@ -13,7 +14,7 @@ const StaffDashboard = () => {
   const navigation = [
     { id: 'practice', name: 'Practice Section', path: '/dashboard/practice', component: <PracticeSection /> },
     { id: 'test', name: 'Test Section', path: '/dashboard/test', component: <TestSection /> },
-    { id: 'progress', name: 'Progress Explorer', path: '/dashboard/progress', component: <div className="text-center py-12"><p className="text-gray-500">Progress Explorer - Coming Soon</p></div> },
+     { id: 'analytics', name: 'Analytics', path: '/dashboard/progress', component: <StaffAnalytics/> },
     { id: 'tutorward', name: 'Manage Tutorward', path: '/dashboard/tutorward', component: <TutorWardManagement /> },
   ];
 

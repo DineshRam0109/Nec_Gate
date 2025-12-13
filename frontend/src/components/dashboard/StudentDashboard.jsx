@@ -5,6 +5,7 @@ import { AuthContext } from '../../contexts/AuthContext.jsx';
 import Header from '../common/Header.jsx';
 import PracticeSection from '../practice/PracticeSection.jsx';
 import TestSection from '../test/TestSection.jsx';
+//import StudentProgressExplorer from './StudentProgressExplorer.jsx';
 
 const StudentDashboard = () => {
   const { user } = useContext(AuthContext);
@@ -25,18 +26,13 @@ const StudentDashboard = () => {
       component: <TestSection />,
       icon: '📊'
     },
-    { 
-      id: 'progress', 
-      name: 'Progress Explorer', 
-      path: '/dashboard/progress', 
-      component: (
-        <div className="text-center py-20">
-          <div className="text-6xl mb-4">📈</div>
-          <p className="text-gray-500 text-lg">Progress Explorer - Coming Soon</p>
-        </div>
-      ),
-      icon: '📈'
-    },
+    // { 
+    //   id: 'progress', 
+    //   name: 'Progress Explorer', 
+    //   path: '/dashboard/progress', 
+    //   component: <StudentProgressExplorer/>,
+    //   icon: '📈'
+    // },
   ];
 
   return (
@@ -44,8 +40,8 @@ const StudentDashboard = () => {
       <Header 
         user={user} 
         showScores={true} 
-        practiceScore={user.practiceScore || 0} 
-        testScore={user.testScore || 0} 
+        practiceScore={user.dashboard.practice_score || 0} 
+        testScore={user.dashboard.test_score || 0} 
       />
       
       <nav className="bg-white shadow-md border-b-2 border-blue-100">

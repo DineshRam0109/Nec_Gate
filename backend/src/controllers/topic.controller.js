@@ -73,7 +73,7 @@ export const updateTopicName = catchAsync(async (req, res, next) => {
   }, 'Topic updated successfully');
 });
 
-// ✅ FIXED: Reorder topics with proper error handling
+// âœ… FIXED: Reorder topics with proper error handling
 export const reorderTopics = catchAsync(async (req, res, next) => {
   const { ordered_topic_ids } = req.body;
   const subjectId = req.subject.subject_id;

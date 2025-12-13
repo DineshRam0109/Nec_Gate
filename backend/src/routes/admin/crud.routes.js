@@ -1,6 +1,6 @@
 // src/routes/admin/crud.routes.js
 import { Router } from 'express';
-import { protect } from '../../middleware/auth.middleware.js';
+import { restrictTo,protect } from '../../middleware/auth.middleware.js';
 import { restrictToAdmin } from '../../middleware/restrictToAdmin.js';
 
 import {
@@ -17,6 +17,7 @@ import {
 
   // Department + Dept Head
   createDepartment,
+  getAllDepartments,
 
   // Admin
   createAdmin
@@ -28,24 +29,26 @@ const router = Router();
 // ALL ROUTES BELOW ARE ADMIN-ONLY
 // ========================================
 router.use(protect);
-router.use(restrictToAdmin);
+
 
 // ======================== STUDENTS ========================
-router.get('/students', getAllStudents);  // ✅ ADD THIS ROUTE
-router.post('/students', addStudent);
-router.post('/students/bulk', bulkAddStudents);
-router.delete('/students', removeStudents);
+router.get('/students',restrictToAdmin, getAllStudents);  // ✅ ADD THIS ROUTE
+router.post('/students', restrictToAdmin,addStudent);
+router.post('/students/bulk',restrictToAdmin, bulkAddStudents);
+router.delete('/students', restrictToAdmin,removeStudents);
 
 // ======================== STAFF ========================
-router.post('/staff', addStaff);
-router.post('/staff/bulk', bulkAddStaff);
-router.delete('/staff/:staffId', removeStaff);
+router.post('/staff',restrictToAdmin, addStaff);
+router.post('/staff/bulk', restrictToAdmin,bulkAddStaff);
+router.delete('/staff/:staffId', restrictToAdmin,removeStaff);
 
 // ======================== DEPARTMENT + DEPT HEAD ========================
-router.post('/departments', createDepartment);
+router.post('/departments', restrictToAdmin,createDepartment);
+router.get('/departments/list', restrictTo('Admin','Staff'),getAllDepartments);
+
 
 // ======================== ADMIN ========================
-router.post('/admins', createAdmin);
+router.post('/admins', restrictToAdmin, createAdmin);
 
 
 export default router;

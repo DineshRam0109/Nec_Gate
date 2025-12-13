@@ -215,6 +215,7 @@ export const submitPracticeAttempt = async (subjectId, topicId, levelId, answers
   );
   
   console.log('✅ Practice submitted successfully');
+  console.log(response.data);
   return response.data;
 };
 

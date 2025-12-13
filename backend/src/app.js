@@ -72,7 +72,7 @@ app.use('/api/v1/admin', adminCrudRoutes);
 
 // ✅ OTHER ROUTES
 app.use('/api/v1/tutor', tutorRoutes);
-app.use('/api/tests', testRoutes);
+app.use('/api/v1/tests', testRoutes);
 
 // ======================== HEALTH CHECK ========================
 app.get('/health', (req, res) => {

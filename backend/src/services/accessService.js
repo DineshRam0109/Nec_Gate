@@ -41,18 +41,36 @@ export const getAccessibleSubjectIds = async (userId, role) => {
   }
 
   else if (role === 'Dept Head') {
-    // Dept Heads can access all subjects from their department
+    // ✅ FIXED: Dept Heads get access from TWO sources:
+    // 1. Individual access (subject_access_ids) - for subjects they created or were granted access to
+    // 2. Department access (subject_access_dept) - for subjects assigned to their department
+    
+    // Get individual access
+    const [individualAccess] = await pool.execute(
+      'SELECT subject_id FROM subject_access_ids WHERE user_id = ?',
+      [userId]
+    );
+    individualAccess.forEach(r => subjectIds.add(r.subject_id));
+
+    // Get department access
     const [dept] = await pool.execute(
       'SELECT dept_id FROM departments WHERE head_user_id = ?',
       [userId]
     );
     if (dept[0]?.dept_id) {
-      const [rows] = await pool.execute(
+      const [deptAccess] = await pool.execute(
         'SELECT subject_id FROM subject_access_dept WHERE dept_id = ?',
         [dept[0].dept_id]
       );
-      rows.forEach(r => subjectIds.add(r.subject_id));
+      deptAccess.forEach(r => subjectIds.add(r.subject_id));
     }
+
+    console.log('🔍 Dept Head Access:', {
+      userId,
+      individualAccessCount: individualAccess.length,
+      deptAccessCount: dept[0]?.dept_id ? await pool.execute('SELECT COUNT(*) as cnt FROM subject_access_dept WHERE dept_id = ?', [dept[0].dept_id]).then(r => r[0][0].cnt) : 0,
+      totalSubjects: subjectIds.size
+    });
   }
 
   return Array.from(subjectIds);
@@ -106,11 +124,33 @@ export const hasSubjectViewAccess = async (subjectId, userId, role) => {
     return rows.length > 0;
   }
 
-  // Staff/Dept Head
-  const [rows] = await pool.execute(
+  // ✅ FIXED: Staff/Dept Head can view subjects from:
+  // 1. Individual access (subject_access_ids)
+  // 2. Department access (for Dept Heads only)
+  
+  // Check individual access first
+  const [individualAccess] = await pool.execute(
     'SELECT 1 FROM subject_access_ids WHERE subject_id = ? AND user_id = ? LIMIT 1',
     [subjectId, userId]
   );
+  
+  if (individualAccess.length > 0) return true;
 
-  return rows.length > 0;
+  // For Dept Heads, also check department access
+  if (role === 'Dept Head') {
+    const [dept] = await pool.execute(
+      'SELECT dept_id FROM departments WHERE head_user_id = ?',
+      [userId]
+    );
+    
+    if (dept[0]?.dept_id) {
+      const [deptAccess] = await pool.execute(
+        'SELECT 1 FROM subject_access_dept WHERE subject_id = ? AND dept_id = ? LIMIT 1',
+        [subjectId, dept[0].dept_id]
+      );
+      return deptAccess.length > 0;
+    }
+  }
+
+  return false;
 };

@@ -82,22 +82,21 @@ export const evaluateAnswers = (questions, answers) => {
     else if (questionType === 'MSQ') {
       // MSQ: Multiple correct answers (e.g., "A,C" or "B,D")
       // Sort both answers and compare (handle empty cases)
-      const correctAnswersSorted = correctAnswer
-        .toUpperCase()
-        .split(',')
-        .map(a => a.trim())
-        .filter(a => a)
-        .sort()
-        .join(',');
+      console.log(correctAnswer,userAnswer);
+      const normalize = (str) => {
+  if (!str) return '';
+  // find all single-letter options A–D in the string (case-insensitive)
+  const matches = str.toUpperCase().match(/[A-D]/g);
+  if (!matches) return '';
+  // deduplicate, sort, and join with comma
+  return Array.from(new Set(matches)).sort().join(',');
+};
+      const correctAnswersSorted = normalize(correctAnswer);
+        
       
-      const userAnswersSorted = userAnswer
-        .toUpperCase()
-        .split(',')
-        .map(a => a.trim())
-        .filter(a => a)
-        .sort()
-        .join(',');
-      
+      const userAnswersSorted = normalize(userAnswer);
+       
+      console.log(correctAnswersSorted,userAnswersSorted);
       isCorrect = userAnswersSorted === correctAnswersSorted;
     } 
     else if (questionType === 'NAT') {

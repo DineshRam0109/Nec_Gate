@@ -5,6 +5,8 @@ import Header from '../common/Header.jsx';
 import PracticeSection from '../practice/PracticeSection.jsx';
 import TestSection from '../test/TestSection.jsx';
 import AdminSettings from '../admin/AdminSettings.jsx';
+import AdminAnalytics from '../dashboard/AdminAnalytics';
+
 
 const AdminDashboard = () => {
   const { user } = useContext(AuthContext);
@@ -13,7 +15,7 @@ const AdminDashboard = () => {
   const navigation = [
     { id: 'practice', name: 'Practice Section', path: '/dashboard/practice', component: <PracticeSection /> },
     { id: 'test', name: 'Test Section', path: '/dashboard/test', component: <TestSection /> },
-    { id: 'progress', name: 'Progress Explorer', path: '/dashboard/progress', component: <div className="text-center py-12"><p className="text-gray-500">Progress Explorer - Coming Soon</p></div> },
+   { id: 'analytics', name: 'Analytics', path: '/dashboard/progress', component: <AdminAnalytics/> },
     { id: 'admin', name: 'Admin Settings', path: '/dashboard/admin', component: <AdminSettings /> },
   ];
 

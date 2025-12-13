@@ -105,7 +105,7 @@ export const createSubject = catchAsync(async (req, res, next) => {
       );
     }
 
-    // Creator gets edit access
+    // Creator gets edit access (CRITICAL: This must always succeed)
     await conn.execute(
       `INSERT IGNORE INTO subject_access_ids (subject_id, user_id) VALUES (?, ?)`,
       [subjectId, creatorId]
@@ -113,9 +113,14 @@ export const createSubject = catchAsync(async (req, res, next) => {
 
     await conn.commit();
 
+    // ✅ FIXED: Return complete subject info including access flags
     return successResponse(res, {
       subject_id: subjectId,
       subject_name: subject_name.trim(),
+      sub_image_url: sub_image_url || null,
+      canEdit: true, // Creator always has edit access
+      canRecord: false,
+      isLocked: false,
       message: 'Subject created successfully'
     }, 'Subject created', 201);
 

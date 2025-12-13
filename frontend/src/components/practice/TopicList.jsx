@@ -1,3 +1,4 @@
+// TopicList.jsx - FIXED: Proper access detection
 import React, { useState, useEffect } from 'react';
 import { 
   Search, Plus, Edit2, Lock, Unlock, Download, Trash2, 
@@ -30,10 +31,24 @@ const TopicList = ({ subject, user, onTopicSelect, onBack }) => {
   const [subjectName, setSubjectName] = useState(subject.subject_name);
   const [reorderMode, setReorderMode] = useState(false);
 
-  const isMember = subject.canEdit;
+  // ✅ FIXED: Better access detection
+  const isMember = Boolean(subject.canEdit);
   const isStudent = user.role === 'Student';
   const isAdmin = user.role === 'Admin';
   const isDeptHead = user.role === 'Dept Head';
+
+  // ✅ DEBUG: Log access status
+  useEffect(() => {
+    console.log('🔍 TopicList Access Check:', {
+      subject,
+      isMember,
+      canEdit: subject.canEdit,
+      userRole: user.role,
+      isAdmin,
+      isDeptHead,
+      isStudent
+    });
+  }, [subject, user]);
 
   useEffect(() => {
     fetchTopics();
@@ -236,9 +251,9 @@ const TopicList = ({ subject, user, onTopicSelect, onBack }) => {
             )}
           </div>
 
-          {/* Action Buttons - Fixed to hide Collaborators from Students */}
+          {/* ✅ FIXED: Action Buttons - Show based on isMember status */}
           <div className="flex items-center space-x-2">
-            {/* ✅ CRITICAL FIX: Collaborators button - Hidden from Students */}
+            {/* Collaborators button - Hidden from Students */}
             {!isStudent && (
               <button
                 onClick={() => setShowCollaborators(true)}
@@ -249,7 +264,7 @@ const TopicList = ({ subject, user, onTopicSelect, onBack }) => {
               </button>
             )}
 
-            {/* Request Access - Only for non-members who are not students */}
+            {/* ✅ Show Request Access ONLY if not a member */}
             {!isMember && !isStudent && (
               <button
                 onClick={handleRequestAccess}
@@ -260,7 +275,7 @@ const TopicList = ({ subject, user, onTopicSelect, onBack }) => {
               </button>
             )}
 
-            {/* Management Actions - Only for members who are not students */}
+            {/* ✅ Show Management Actions ONLY if member */}
             {isMember && !isStudent && (
               <>
                 <button
@@ -306,6 +321,7 @@ const TopicList = ({ subject, user, onTopicSelect, onBack }) => {
             />
           </div>
 
+          {/* ✅ FIXED: Show creation buttons ONLY for members */}
           {isMember && !isStudent && (
             <>
               <button
@@ -337,6 +353,8 @@ const TopicList = ({ subject, user, onTopicSelect, onBack }) => {
             </>
           )}
         </div>
+
+        
       </div>
 
       {/* Topics Grid or Empty State */}

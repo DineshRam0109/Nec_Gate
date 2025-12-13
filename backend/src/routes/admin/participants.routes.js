@@ -12,7 +12,7 @@ import {
 const router = Router();
 
 router.use(protect);
-router.use(restrictToAdmin);
+
 
 router.get('/', getParticipants);
 router.get('/:userId/edit', getParticipantEditable);

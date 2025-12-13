@@ -1,10 +1,11 @@
-// src/components/dashboard/DeptHeadDashboard.jsx
 import React, { useContext } from 'react';
 import { Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext.jsx';
 import Header from '../common/Header.jsx';
 import PracticeSection from '../practice/PracticeSection.jsx';
 import TestSection from '../test/TestSection.jsx';
+import DeptHeadAnalytics from '../dashboard/DeptHeadAnalytics';
+
 
 const DeptHeadDashboard = () => {
   const { user } = useContext(AuthContext);
@@ -24,19 +25,8 @@ const DeptHeadDashboard = () => {
       path: '/dashboard/test', 
       component: <TestSection />,
       icon: '📊'
-    },
-    { 
-      id: 'progress', 
-      name: 'Progress Explorer', 
-      path: '/dashboard/progress', 
-      component: (
-        <div className="text-center py-20">
-          <div className="text-6xl mb-4">📈</div>
-          <p className="text-gray-500 text-lg">Progress Explorer - Coming Soon</p>
-        </div>
-      ),
-      icon: '📈'
-    },
+    },   { id: 'analytics', name: 'Analytics', path: '/dashboard/progress', component: <DeptHeadAnalytics/> },
+    
   ];
 
   return (

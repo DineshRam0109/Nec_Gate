@@ -68,12 +68,13 @@ const CreateSubjectModal = ({ onClose, onCreate, onNavigateToSubject }) => {
       const newSubject = result.data;
       console.log('✅ Subject created successfully:', newSubject);
       
-      // ✅ FIXED: Create properly structured subject object
+      // ✅ FIXED: Create properly structured subject object with guaranteed edit access
+      // The backend automatically grants access to the creator, so canEdit is always true
       const structuredSubject = {
         subject_id: newSubject.subject_id,
         subject_name: subjectName.trim(),
         sub_image_url: subImageUrl.trim() || null,
-        canEdit: true,
+        canEdit: true, // Creator always has edit access
         canRecord: false,
         isLocked: false
       };
@@ -81,6 +82,7 @@ const CreateSubjectModal = ({ onClose, onCreate, onNavigateToSubject }) => {
       setCreatedSubject(structuredSubject);
       setSuccess(true);
       
+      // Notify parent component
       if (onCreate) {
         onCreate(structuredSubject);
       }
@@ -93,7 +95,7 @@ const CreateSubjectModal = ({ onClose, onCreate, onNavigateToSubject }) => {
     }
   };
 
-  // ✅ FIXED: Enhanced navigation handler with validation
+  // ✅ FIXED: Enhanced navigation handler with better error handling
   const handleProceedToManage = () => {
     if (!createdSubject) {
       console.error('❌ No subject data available');
@@ -101,27 +103,40 @@ const CreateSubjectModal = ({ onClose, onCreate, onNavigateToSubject }) => {
       return;
     }
 
+    console.log('🔀 Attempting navigation to subject:', createdSubject);
+    
     if (!onNavigateToSubject) {
-      console.error('❌ Navigation handler not provided');
-      setError('Navigation not available. Please refresh and try again.');
+      console.warn('⚠️ Navigation handler not provided, closing modal');
+      // If no navigation handler, just close and let parent handle refresh
+      onClose();
+      // Force refresh to show new subject
+      if (window.location.pathname.includes('/subjects')) {
+        window.location.reload();
+      }
       return;
     }
 
-    console.log('📤 Navigating to subject:', createdSubject);
-    
     try {
+      console.log('📍 Navigating to subject management...');
       onNavigateToSubject(createdSubject);
       onClose();
     } catch (error) {
       console.error('❌ Navigation error:', error);
-      setError('Failed to navigate. Please try again.');
+      setError('Failed to navigate. Closing modal - please find your subject in the list.');
+      // Close after 2 seconds to let user see the error
+      setTimeout(() => {
+        onClose();
+        if (window.location.pathname.includes('/subjects')) {
+          window.location.reload();
+        }
+      }, 2000);
     }
   };
 
   const handleFinish = () => {
     onClose();
-    // Optional: trigger a refresh
-    if (window.location.reload) {
+    // Force refresh to show the new subject in the list
+    if (window.location.pathname.includes('/subjects')) {
       window.location.reload();
     }
   };
@@ -240,7 +255,7 @@ const CreateSubjectModal = ({ onClose, onCreate, onNavigateToSubject }) => {
             <div className="flex flex-col space-y-3 pt-4">
               <button
                 onClick={handleProceedToManage}
-                disabled={!createdSubject || !onNavigateToSubject}
+                disabled={!createdSubject}
                 className="w-full px-6 py-4 text-lg font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl transition-all transform hover:scale-[1.02] shadow-lg flex items-center justify-center space-x-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>Add Topics & Levels Now</span>

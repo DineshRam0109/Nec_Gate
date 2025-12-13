@@ -3,7 +3,7 @@ import { apiService } from './api.js';
 // ==================== TEST OPERATIONS ====================
 
 export const createTest = async (testData) => {
-  const response = await apiService.request('/tests', {
+  const response = await apiService.request('/tests/create', {
     method: 'POST',
     body: JSON.stringify(testData),
   });
@@ -22,7 +22,7 @@ export const uploadTestQuestionsBulk = async (file) => {
   const formData = new FormData();
   formData.append('file', file);
 
-  const response = await fetch('/api/v1/tests/questions/bulk', {
+  const response = await fetch(`${apiService.baseURL}/tests/upload-bulk`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${localStorage.getItem('token')}`,
@@ -40,10 +40,38 @@ export const uploadTestQuestionsBulk = async (file) => {
 };
 
 export const addQuestionsToTest = async (testId, questions) => {
-  const response = await apiService.request(`/tests/${testId}/questions`, {
+  const response = await apiService.request(`/tests/${testId}/add-questions`, {
     method: 'POST',
     body: JSON.stringify({ questions }),
   });
+  return response;
+};
+
+// ==================== TEST SEARCH & LISTING ====================
+
+export const getAllTests = async (filters = {}) => {
+  const params = new URLSearchParams();
+  if (filters.dept_id) params.append('dept_id', filters.dept_id);
+  if (filters.batch_year) params.append('batch_year', filters.batch_year);
+  if (filters.status) params.append('status', filters.status);
+  
+  const queryString = params.toString();
+  const url = `/tests/all${queryString ? `?${queryString}` : ''}`;
+  
+  const response = await apiService.request(url);
+  return response;
+};
+
+export const searchTests = async (filters = {}) => {
+  const params = new URLSearchParams();
+  if (filters.search_term) params.append('search_term', filters.search_term);
+  if (filters.dept_id) params.append('dept_id', filters.dept_id);
+  if (filters.batch_year) params.append('batch_year', filters.batch_year);
+  
+  const queryString = params.toString();
+  const url = `/tests/search${queryString ? `?${queryString}` : ''}`;
+  
+  const response = await apiService.request(url);
   return response;
 };
 
@@ -56,7 +84,7 @@ export const getMyTests = async () => {
 
 export const startTest = async (testId) => {
   const response = await apiService.request(`/tests/${testId}/start`, {
-    method: 'POST',
+    method: 'GET',
   });
   return response.data;
 };
@@ -91,7 +119,7 @@ export const getGlobalTestLeaderboard = async (filters = {}) => {
   if (filters.limit) params.append('limit', filters.limit);
   
   const queryString = params.toString();
-  const url = `/tests/global-leaderboard${queryString ? `?${queryString}` : ''}`;
+  const url = `/tests/leaderboard/global${queryString ? `?${queryString}` : ''}`;
   
   const response = await apiService.request(url);
   return response;
@@ -100,7 +128,7 @@ export const getGlobalTestLeaderboard = async (filters = {}) => {
 // ==================== EXPORT OPERATIONS ====================
 
 export const exportTestResults = async (testId) => {
-  return apiService.request(`/tests/${testId}/export`, {
+  return apiService.request(`/tests/${testId}/export-results`, {
     responseType: 'blob'
   });
 };

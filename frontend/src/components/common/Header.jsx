@@ -4,6 +4,7 @@ import { ChevronDown, User, LogOut } from 'lucide-react';
 import ProfilePage from './ProfilePage.jsx';
 
 const Header = ({ user, showScores = false, showDept = false, practiceScore = 0, testScore = 0, deptCode = '' }) => {
+ 
   const [showDropdown, setShowDropdown] = useState(false);
   const [showProfilePage, setShowProfilePage] = useState(false);
   const dropdownRef = useRef(null);

@@ -229,12 +229,18 @@ export const submitPracticeAttempt = catchAsync(async (req, res, next) => {
 
     // Evaluate answers
     const result = evaluateAnswers(questions, answers);
-
+    console.log("P",result);
     let practiceId = null;
     let levelUnlocked = null;
     
     // Save attempts only for Students
     if (role === 'Student') {
+      const [bestRow] = await conn.execute(`
+          SELECT COALESCE(MAX(score), 0) AS best_score
+          FROM practice_attempts
+          WHERE student_id = ? AND level_id = ?
+        `, [userId, levelId]);
+
       const [insertResult] = await conn.execute(
         'INSERT INTO practice_attempts (student_id, level_id, score, attempt_at) VALUES (?, ?, ?, NOW())',
         [userId, levelId, result.totalScore]
@@ -258,6 +264,22 @@ export const submitPracticeAttempt = catchAsync(async (req, res, next) => {
             AND l.display_order = ?
           LIMIT 1
         `, [levelData.topic_id, levelData.display_order + 1]);
+        
+        const bestScore = Number(bestRow[0].best_score);
+        const currentScore=Number(result.totalScore);
+        console.log("..",bestScore,currentScore);
+        if (currentScore > bestScore) {
+            const diff = currentScore - bestScore;
+
+            await conn.execute(`
+              UPDATE students
+              SET practice_score = practice_score + ?
+              WHERE student_id = ?
+            `, [diff, userId]);
+
+            // Optional: you can also store the best score somewhere else if you want a quick read later
+            // await conn.execute(UPDATE students SET best_practice_score = ? WHERE student_id = ?, [currentScore, studentId]);
+          }
 
         if (nextLevel[0]) {
           const nextLevelData = nextLevel[0];

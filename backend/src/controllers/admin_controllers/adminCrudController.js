@@ -1,11 +1,60 @@
-// src/controllers/admin/adminCrudController.js
+// src/controllers/admin/adminCrudController.js - FIXED
 import { pool } from '../../config/db.js';
 import bcrypt from 'bcryptjs';
-import {catchAsync} from '../../utils/catchAsync.js';
-import {AppError} from '../../utils/appError.js';
+import { catchAsync } from '../../utils/catchAsync.js';
+import { AppError } from '../../utils/appError.js';
+import { successResponse } from '../../utils/responseFormatter.js'; // ✅ CRITICAL: Add this import
 
 const DEFAULT_PASS = 'pass@123';
 const hashPassword = async () => bcrypt.hash(DEFAULT_PASS, 12);
+
+// ======================== GET ALL STUDENTS ========================
+// ✅ FIXED: Added proper successResponse import and error handling
+export const getAllStudents = catchAsync(async (req, res, next) => {
+  const role = req.user.role;
+
+  // Only Staff, Dept Head, and Admin can view student list
+  if (!['Admin', 'Staff', 'Dept Head'].includes(role)) {
+    return next(new AppError('Access denied', 403));
+  }
+
+  const [students] = await pool.execute(`
+    SELECT 
+      u.user_id,
+      u.full_name,
+      u.email,
+      u.role,
+      s.student_id,
+      s.batch_year,
+      s.practice_score,
+      s.test_score,
+      d.dept_id,
+      d.dept_name,
+      d.dept_code
+    FROM users u
+    INNER JOIN students s ON u.user_id = s.student_id
+    LEFT JOIN departments d ON s.dept_id = d.dept_id
+    WHERE u.role = 'Student'
+    ORDER BY u.full_name ASC
+  `);
+
+  return successResponse(res, {
+    count: students.length,
+    students: students.map(s => ({
+      user_id: s.user_id,
+      student_id: s.student_id,
+      full_name: s.full_name,
+      email: s.email,
+      role: s.role,
+      batch_year: s.batch_year,
+      practice_score: Number(s.practice_score) || 0,
+      test_score: Number(s.test_score) || 0,
+      dept_id: s.dept_id,
+      dept_name: s.dept_name || 'N/A',
+      dept_code: s.dept_code || 'N/A'
+    }))
+  }, 'Students fetched successfully');
+});
 
 // ======================== REMOVE ========================
 
@@ -39,7 +88,9 @@ export const removeStaff = catchAsync(async (req, res, next) => {
       );
       affectedStudents = count[0].cnt;
 
-      if ((affectedStudents > 0) && (warning = `This tutor had ${affectedStudents} students. Tutor assignment removed.`));
+      if (affectedStudents > 0) {
+        warning = `This tutor had ${affectedStudents} students. Tutor assignment removed.`;
+      }
       
       await conn.execute(`UPDATE students SET tutor_id = NULL WHERE tutor_id = ?`, [staffId]);
     }
@@ -62,49 +113,7 @@ export const removeStaff = catchAsync(async (req, res, next) => {
     conn.release();
   }
 });
-export const getAllStudents = catchAsync(async (req, res, next) => {
-  const role = req.user.role;
 
-  // Only Staff, Dept Head, and Admin can view student list
-  if (!['Admin', 'Staff', 'Dept Head'].includes(role)) {
-    return next(new AppError('Access denied', 403));
-  }
-
-  const [students] = await pool.execute(`
-    SELECT 
-      u.user_id,
-      u.full_name,
-      u.email,
-      u.role,
-      s.batch_year,
-      s.practice_score,
-      s.test_score,
-      d.dept_id,
-      d.dept_name,
-      d.dept_code
-    FROM users u
-    INNER JOIN students s ON u.user_id = s.student_id
-    LEFT JOIN departments d ON s.dept_id = d.dept_id
-    WHERE u.role = 'Student'
-    ORDER BY u.full_name ASC
-  `);
-
-  return successResponse(res, {
-    count: students.length,
-    students: students.map(s => ({
-      user_id: s.user_id,
-      full_name: s.full_name,
-      email: s.email,
-      role: s.role,
-      batch_year: s.batch_year,
-      practice_score: Number(s.practice_score) || 0,
-      test_score: Number(s.test_score) || 0,
-      dept_id: s.dept_id,
-      dept_name: s.dept_name,
-      dept_code: s.dept_code
-    }))
-  });
-});
 export const removeStudents = catchAsync(async (req, res, next) => {
   let { studentIds } = req.body;
   if (!studentIds) return next(new AppError('studentIds required', 400));
@@ -198,7 +207,7 @@ export const addStudent = catchAsync(async (req, res, next) => {
   }
 });
 
-export const addStaff = catchAsync(async (req, res, next) => {  // FIXED: was double async
+export const addStaff = catchAsync(async (req, res, next) => {
   const { full_name, email, phone_number, dept_id, designation } = req.body;
 
   const conn = await pool.getConnection();
@@ -322,11 +331,9 @@ export const createAdmin = catchAsync(async (req, res, next) => {
   });
 });
 
-// Bulk upload staff — EXACTLY like bulkAddStudents but for staff
 export const bulkAddStaff = catchAsync(async (req, res, next) => {
   const staffList = req.body;
 
-  // Validation
   if (!Array.isArray(staffList) || staffList.length === 0) {
     return next(new AppError('Send a non-empty array of staff objects', 400));
   }
@@ -344,7 +351,6 @@ export const bulkAddStaff = catchAsync(async (req, res, next) => {
     for (const staff of staffList) {
       const { full_name, email, phone_number, dept_id, designation } = staff;
 
-      // Basic validation per row
       if (!full_name || !email) {
         results.failed.push({ email: email || 'N/A', reason: 'Name and email required' });
         continue;
@@ -391,4 +397,13 @@ export const bulkAddStaff = catchAsync(async (req, res, next) => {
   } finally {
     conn.release();
   }
+});
+export const getAllDepartments = catchAsync(async (req, res, next) => {
+  const [departments] = await pool.execute(
+    'SELECT dept_id, dept_name, dept_code FROM departments ORDER BY dept_id'
+  );
+  res.status(200).json({
+    status: 'success',
+    data: { departments }
+  });
 });

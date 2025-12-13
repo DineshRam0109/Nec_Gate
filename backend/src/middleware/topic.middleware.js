@@ -20,3 +20,4 @@ export const attachTopic = async (req, res, next) => {
   req.topicId = rows[0].topic_id;
   next();
 };
+
