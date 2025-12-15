@@ -5,7 +5,7 @@ import { AuthContext } from '../../contexts/AuthContext.jsx';
 import Header from '../common/Header.jsx';
 import PracticeSection from '../practice/PracticeSection.jsx';
 import TestSection from '../test/TestSection.jsx';
-//import StudentProgressExplorer from './StudentProgressExplorer.jsx';
+import StudentAnalytics from './StudentAnalytics.jsx';
 
 const StudentDashboard = () => {
   const { user } = useContext(AuthContext);
@@ -26,13 +26,13 @@ const StudentDashboard = () => {
       component: <TestSection />,
       icon: '📊'
     },
-    // { 
-    //   id: 'progress', 
-    //   name: 'Progress Explorer', 
-    //   path: '/dashboard/progress', 
-    //   component: <StudentProgressExplorer/>,
-    //   icon: '📈'
-    // },
+    { 
+    id: 'analytics', 
+     name: 'Analytics', 
+     path: '/dashboard/progress', 
+    component: <StudentAnalytics/>,
+    icon: '📈'
+     },
   ];
 
   return (

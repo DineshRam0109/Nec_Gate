@@ -21,6 +21,11 @@ import adminParticipantsRoutes from './routes/admin/participants.routes.js';
 import adminCrudRoutes from './routes/admin/crud.routes.js';
 import tutorRoutes from './routes/tutor.routes.js';
 import testRoutes from './routes/test.routes.js';
+import tutorAnalyticsRoutes from './routes/tutorAnalytics.routes.js';
+import deptHeadAnalyticsRoutes from './routes/deptHeadAnalytics.routes.js';
+import studentAnalyticsRoutes from './routes/student.analytics.routes.js';
+import adminAnalyticsRoutes from './routes/adminAnalytics.routes.js';
+
 
 import { globalErrorHandler } from './middleware/error.middleware.js';
 import { AppError } from './utils/appError.js';
@@ -73,6 +78,12 @@ app.use('/api/v1/admin', adminCrudRoutes);
 // ✅ OTHER ROUTES
 app.use('/api/v1/tutor', tutorRoutes);
 app.use('/api/v1/tests', testRoutes);
+app.use('/api/v1/tutor-analytics', tutorAnalyticsRoutes);
+app.use('/api/v1/depthead/analytics', deptHeadAnalyticsRoutes);
+app.use('/api/v1/student-analytics', studentAnalyticsRoutes);
+app.use('/api/v1/admin-analytics', adminAnalyticsRoutes);
+
+
 
 // ======================== HEALTH CHECK ========================
 app.get('/health', (req, res) => {

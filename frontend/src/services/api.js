@@ -1,3 +1,4 @@
+// services/api.js - FIXED VERSION
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
 
 class ApiService {
@@ -7,12 +8,12 @@ class ApiService {
   }
 
   async request(endpoint, options = {}) {
-    let url;
-     
-      url = `${this.baseURL}${endpoint}`;
-    
+    // Ensure endpoint starts with /
+    const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    const url = `${this.baseURL}${cleanEndpoint}`;
 
     const config = {
+      method: options.method || 'GET',
       headers: {
         'Content-Type': 'application/json',
         ...options.headers,
@@ -20,11 +21,17 @@ class ApiService {
       ...options,
     };
 
+    // Remove Content-Type for FormData
+    if (options.body instanceof FormData) {
+      delete config.headers['Content-Type'];
+    }
+
     if (this.token && !options.skipAuth) {
       config.headers.Authorization = `Bearer ${this.token}`;
     }
 
     try {
+      console.log('API Request:', url, config);
       const response = await fetch(url, config);
       
       // Handle file downloads (blob responses)
@@ -37,6 +44,7 @@ class ApiService {
       }
 
       const data = await response.json();
+      console.log('API Response:', data);
 
       if (!response.ok) {
         throw new Error(data.message || 'Something went wrong');
@@ -44,6 +52,7 @@ class ApiService {
 
       return data;
     } catch (error) {
+      console.error('API Error:', error);
       throw error;
     }
   }

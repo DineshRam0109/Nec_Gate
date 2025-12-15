@@ -12,20 +12,21 @@ import {
   searchMyStudents
 } from '../controllers/tutorward.management.controller.js';
 
+
+
 const router = Router();
 
 router.use(protect);
 router.use(restrictTo('Staff'));
 
-
+// Student management routes
 router.get('/my-students', getMyTutorStudents);
-router.get('/my-students/search', searchMyStudents); // bonus
-
+router.get('/my-students/search', searchMyStudents);
 router.get('/unassigned', getUnassignedStudents);
-
 router.post('/assign/:studentId', assignStudentToTutor);
-router.post('/assign/bulk', bulkAssignStudentsToTutor); // BONUS
-
+router.post('/assign/bulk', bulkAssignStudentsToTutor);
 router.delete('/remove/:studentId', removeStudentFromTutor);
+
+
 
 export default router;
